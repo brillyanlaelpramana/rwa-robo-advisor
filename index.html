@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI RWA Robo-Advisor</title>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+*{
+  box-sizing:border-box;
+}
+
+body{
+  margin:0;
+  font-family:Arial, sans-serif;
+  background:linear-gradient(135deg,#020617,#0f172a,#111827);
+  color:white;
+}
+
+.container{
+  width:90%;
+  max-width:1200px;
+  margin:auto;
+  padding:40px 0;
+}
+
+.hero{
+  text-align:center;
+  margin-bottom:35px;
+}
+
+.hero h1{
+  font-size:44px;
+  margin-bottom:10px;
+}
+
+.hero p{
+  color:#cbd5e1;
+  font-size:18px;
+}
+
+.card{
+  background:rgba(30,41,59,0.96);
+  padding:28px;
+  border-radius:24px;
+  margin-bottom:28px;
+  box-shadow:0 15px 35px rgba(0,0,0,0.35);
+}
+
+.grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:25px;
+}
+
+label{
+  font-weight:bold;
+}
+
+input,select{
+  width:100%;
+  padding:14px;
+  margin-top:8px;
+  margin-bottom:20px;
+  border-radius:12px;
+  border:none;
+  font-size:16px;
+}
+
+button{
+  width:100%;
+  padding:15px;
+  border:none;
+  border-radius:14px;
+  background:linear-gradient(90deg,#38bdf8,#22c55e);
+  color:#020617;
+  font-size:17px;
+  font-weight:bold;
+  cursor:pointer;
+}
+
+button:hover{
+  opacity:0.9;
+}
+
+.result{
+  display:none;
+}
+
+.summary{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:18px;
+  margin-bottom:25px;
+}
+
+.box{
+  background:#334155;
+  padding:20px;
+  border-radius:18px;
+  text-align:center;
+}
+
+.box h3{
+  margin:0;
+  font-size:25px;
+  color:#38bdf8;
+}
+
+.box p{
+  color:#cbd5e1;
+}
+
+.dashboard{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:25px;
+}
+
+.chart-box{
+  background:#0f172a;
+  padding:25px;
+  border-radius:18px;
+}
+
+.allocation-item{
+  margin:15px 0;
+}
+
+.bar-bg{
+  background:#475569;
+  border-radius:20px;
+  overflow:hidden;
+}
+
+.bar{
+  height:24px;
+  background:linear-gradient(90deg,#38bdf8,#22c55e);
+  text-align:right;
+  padding-right:10px;
+  line-height:24px;
+  color:#020617;
+  font-weight:bold;
+}
+
+table{
+  width:100%;
+  border-collapse:collapse;
+  margin-top:18px;
+}
+
+th,td{
+  padding:13px;
+  border-bottom:1px solid #475569;
+  text-align:left;
+}
+
+th{
+  color:#38bdf8;
+}
+
+.note{
+  background:#064e3b;
+  padding:22px;
+  border-radius:18px;
+  margin-top:25px;
+}
+
+.note ul{
+  line-height:1.8;
+}
+
+.badge{
+  display:inline-block;
+  padding:8px 15px;
+  border-radius:20px;
+  font-weight:bold;
+  margin-bottom:10px;
+}
+
+.low{
+  background:#22c55e;
+  color:#022c22;
+}
+
+.medium{
+  background:#facc15;
+  color:#422006;
+}
+
+.high{
+  background:#ef4444;
+  color:white;
+}
+
+.process{
+  display:grid;
+  grid-template-columns:repeat(5,1fr);
+  gap:12px;
+  text-align:center;
+}
+
+.step{
+  background:#0f172a;
+  padding:18px;
+  border-radius:16px;
+  color:#cbd5e1;
+}
+
+.step strong{
+  color:#38bdf8;
+}
+
+.footer{
+  text-align:center;
+  color:#94a3b8;
+  margin-top:35px;
+  font-size:14px;
+}
+
+@media(max-width:900px){
+  .grid,.summary,.dashboard,.process{
+    grid-template-columns:1fr;
+  }
+
+  .hero h1{
+    font-size:32px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <div class="hero">
+    <h1>₿ AI RWA Robo-Advisor</h1>
+    <p>AI-based portfolio management and asset allocation platform for Bitcoin, Ethereum, stablecoins, and real-world assets.</p>
+  </div>
+
+  <div class="card">
+    <h2>System Flow</h2>
+    <div class="process">
+      <div class="step"><strong>1</strong><br>User Questionnaire</div>
+      <div class="step"><strong>2</strong><br>AI Risk Assessment</div>
+      <div class="step"><strong>3</strong><br>Portfolio Optimization</div>
+      <div class="step"><strong>4</strong><br>Dashboard Visualization</div>
+      <div class="step"><strong>5</strong><br>Personalized Advice</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Investor Questionnaire</h2>
+
+    <div class="grid">
+      <div>
+        <label>Investment Amount (USD)</label>
+        <input type="number" id="amount" placeholder="Example: 10000">
+
+        <label>Investment Horizon</label>
+        <select id="horizon">
+          <option value="10">Less than 1 year</option>
+          <option value="20">1 - 3 years</option>
+          <option value="30">More than 3 years</option>
+        </select>
+      </div>
+
+      <div>
+        <label>Risk Tolerance</label>
+        <select id="tolerance">
+          <option value="10">Low</option>
+          <option value="25">Medium</option>
+          <option value="40">High</option>
+        </select>
+
+        <label>Investment Goal</label>
+        <select id="goal">
+          <option value="10">Capital Preservation</option>
+          <option value="20">Balanced Growth</option>
+          <option value="30">High Return</option>
+        </select>
+      </div>
+    </div>
+
+    <button onclick="generatePortfolio()">Generate AI Portfolio Recommendation</button>
+  </div>
+
+  <div class="card result" id="resultBox">
+    <h2>Portfolio Dashboard</h2>
+
+    <div class="summary">
+      <div class="box">
+        <h3 id="totalAmount">$0</h3>
+        <p>Total Investment</p>
+      </div>
+
+      <div class="box">
+        <h3 id="riskProfile">-</h3>
+        <p>AI Risk Profile</p>
+      </div>
+
+      <div class="box">
+        <h3 id="riskScore">-</h3>
+        <p>Risk Score</p>
+      </div>
+
+      <div class="box">
+        <h3 id="expectedReturn">-</h3>
+        <p>Expected Return</p>
+      </div>
+    </div>
+
+    <div class="summary">
+      <div class="box">
+        <h3 id="aiConfidence">-</h3>
+        <p>AI Confidence</p>
+      </div>
+
+      <div class="box">
+        <h3 id="diversification">-</h3>
+        <p>Diversification Level</p>
+      </div>
+
+      <div class="box">
+        <h3>Ethereum</h3>
+        <p>Integration Ready</p>
+      </div>
+
+      <div class="box">
+        <h3>RWA</h3>
+        <p>Real Estate + Receivables</p>
+      </div>
+    </div>
+
+    <div class="dashboard">
+      <div class="chart-box">
+        <h3>Portfolio Allocation Chart</h3>
+        <canvas id="portfolioChart"></canvas>
+      </div>
+
+      <div class="chart-box">
+        <h3>Allocation Breakdown</h3>
+        <div id="allocationBars"></div>
+      </div>
+    </div>
+
+    <h3>Asset Allocation Table</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>Asset Class</th>
+          <th>Allocation</th>
+          <th>Amount</th>
+        </tr>
+      </thead>
+      <tbody id="allocationTable"></tbody>
+    </table>
+
+    <div class="note">
+      <h3>AI Investment Recommendation</h3>
+      <p id="riskBadge"></p>
+      <p id="aiExplanation"></p>
+      <ul id="recommendation"></ul>
+    </div>
+
+    <div class="note">
+      <h3>Technical Implementation Summary</h3>
+      <ul>
+        <li>Uses a simplified Mean-Variance Portfolio Optimization concept.</li>
+        <li>Generates portfolio automatically based on user risk score.</li>
+        <li>Includes RWA asset classes: real estate and receivables.</li>
+        <li>Includes Ethereum as a digital asset allocation option.</li>
+        <li>Provides dashboard visualization and personalized investment advice.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="footer">
+    Prototype system for Topic 20: RWA Portfolio Management and Asset Allocation Platform
+  </div>
+
+</div>
+
+<script>
+let chart;
+
+function generatePortfolio(){
+  let amount = Number(document.getElementById("amount").value);
+  let horizon = Number(document.getElementById("horizon").value);
+  let tolerance = Number(document.getElementById("tolerance").value);
+  let goal = Number(document.getElementById("goal").value);
+
+  if(amount <= 0){
+    alert("Please enter a valid investment amount.");
+    return;
+  }
+
+  let score = horizon + tolerance + goal;
+
+  let profile = "";
+  let allocation = {};
+  let expectedReturn = "";
+  let confidence = "";
+  let diversification = "";
+  let badgeClass = "";
+  let badgeText = "";
+  let explanation = "";
+  let recommendation = [];
+
+  if(score <= 40){
+    profile = "Conservative";
+    allocation = {
+      "💵 Stablecoin": 50,
+      "🏠 Real Estate RWA": 30,
+      "📄 Receivables RWA": 15,
+      "◆ Ethereum": 5
+    };
+    expectedReturn = "6% - 8%";
+    confidence = "91%";
+    diversification = "High";
+    badgeClass = "low";
+    badgeText = "🟢 Conservative Portfolio";
+    explanation = "Based on your answers, the AI risk assessment engine classified you as a conservative investor. This portfolio focuses on stability and lower volatility.";
+    recommendation = [
+      "More funds are allocated to stablecoins and RWA assets.",
+      "Real Estate RWA and receivables help diversify the portfolio.",
+      "Ethereum exposure is kept small to reduce crypto market risk.",
+      "This portfolio is suitable for safer and more stable investment goals."
+    ];
+  }
+  else if(score <= 70){
+    profile = "Moderate";
+    allocation = {
+      "💵 Stablecoin": 25,
+      "🏠 Real Estate RWA": 30,
+      "📄 Receivables RWA": 20,
+      "◆ Ethereum": 25
+    };
+    expectedReturn = "10% - 12%";
+    confidence = "88%";
+    diversification = "Balanced";
+    badgeClass = "medium";
+    badgeText = "🟡 Moderate Portfolio";
+    explanation = "Based on your answers, the AI risk assessment engine classified you as a moderate investor. This portfolio balances crypto growth potential with RWA stability.";
+    recommendation = [
+      "The portfolio is diversified across stablecoin, RWA, and Ethereum.",
+      "Ethereum is used to support digital asset growth exposure.",
+      "Real Estate and receivables reduce dependence on crypto assets.",
+      "This strategy is suitable for investors who can accept medium risk."
+    ];
+  }
+  else{
+    profile = "Aggressive";
+    allocation = {
+      "◆ Ethereum": 40,
+      "₿ Bitcoin": 30,
+      "🏠 Real Estate RWA": 20,
+      "📄 Receivables RWA": 10
+    };
+    expectedReturn = "15% - 20%";
+    confidence = "85%";
+    diversification = "Growth-Focused";
+    badgeClass = "high";
+    badgeText = "🔴 Aggressive Portfolio";
+    explanation = "Based on your answers, the AI risk assessment engine classified you as an aggressive investor. This portfolio focuses on higher return potential but also has higher volatility.";
+    recommendation = [
+      "More funds are allocated to Ethereum and Bitcoin for growth potential.",
+      "RWA assets are still included to support diversification.",
+      "This portfolio is suitable for long-term and high-return investors.",
+      "Investors should understand that crypto assets can be highly volatile."
+    ];
+  }
+
+  document.getElementById("resultBox").style.display = "block";
+  document.getElementById("totalAmount").innerText = "$" + amount.toLocaleString();
+  document.getElementById("riskProfile").innerText = profile;
+  document.getElementById("riskScore").innerText = score + "/100";
+  document.getElementById("expectedReturn").innerText = expectedReturn;
+  document.getElementById("aiConfidence").innerText = confidence;
+  document.getElementById("diversification").innerText = diversification;
+
+  document.getElementById("riskBadge").innerHTML =
+    `<span class="badge ${badgeClass}">${badgeText}</span>`;
+
+  document.getElementById("aiExplanation").innerText = explanation;
+
+  document.getElementById("recommendation").innerHTML =
+    recommendation.map(item => `<li>${item}</li>`).join("");
+
+  let bars = "";
+  let table = "";
+  let labels = [];
+  let data = [];
+
+  for(let asset in allocation){
+    let percent = allocation[asset];
+    let assetAmount = amount * percent / 100;
+
+    labels.push(asset);
+    data.push(percent);
+
+    bars += `
+      <div class="allocation-item">
+        <p>${asset} - ${percent}%</p>
+        <div class="bar-bg">
+          <div class="bar" style="width:${percent}%">${percent}%</div>
+        </div>
+      </div>
+    `;
+
+    table += `
+      <tr>
+        <td>${asset}</td>
+        <td>${percent}%</td>
+        <td>$${assetAmount.toLocaleString()}</td>
+      </tr>
+    `;
+  }
+
+  document.getElementById("allocationBars").innerHTML = bars;
+  document.getElementById("allocationTable").innerHTML = table;
+
+  let ctx = document.getElementById("portfolioChart").getContext("2d");
+
+  if(chart){
+    chart.destroy();
+  }
+
+  chart = new Chart(ctx,{
+    type:"doughnut",
+    data:{
+      labels:labels,
+      datasets:[{
+        data:data,
+        backgroundColor:[
+          "#38bdf8",
+          "#22c55e",
+          "#facc15",
+          "#a855f7"
+        ],
+        borderColor:"#0f172a",
+        borderWidth:3
+      }]
+    },
+    options:{
+      plugins:{
+        legend:{
+          labels:{
+            color:"white"
+          }
+        }
+      }
+    }
+  });
+
+  document.getElementById("resultBox").scrollIntoView({behavior:"smooth"});
+}
+</script>
+
+</body>
+</html>
